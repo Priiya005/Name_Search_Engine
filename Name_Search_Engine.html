@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Search Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .result-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-12">
+        <!-- Header Section -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-3">👤 Name Search Engine 🔍</h1>
+            <p class="text-lg text-gray-600">Discover all online mentions of any person across Google's search results</p>
+        </header>
+
+        <!-- Search Form -->
+        <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md p-6 mb-8">
+            <div class="flex items-center">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Enter a name to search (e.g., Elon Musk)" 
+                    class="flex-grow px-4 py-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                <button 
+                    id="searchButton" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-r-lg font-medium transition duration-200"
+                >
+                    Search
+                </button>
+            </div>
+            
+            <div class="mt-4 flex items-center space-x-4">
+                <div class="flex items-center">
+                    <input type="checkbox" id="exactMatch" class="h-4 w-4 text-blue-600">
+                    <label for="exactMatch" class="ml-2 text-gray-700">Exact name match</label>
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" id="includeNews" class="h-4 w-4 text-blue-600" checked>
+                    <label for="includeNews" class="ml-2 text-gray-700">Include news results</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsContainer" class="space-y-6">
+            <!-- Loading State -->
+            <div id="loadingIndicator" class="text-center hidden">
+                <div class="loader mx-auto mb-4"></div>
+                <p class="text-gray-600">Searching Google for results...</p>
+            </div>
+
+            <!-- Results will be inserted here -->
+        </div>
+
+        <!-- No Results State -->
+        <div id="noResults" class="text-center hidden py-12">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f6ff8366-6058-4f03-98fd-931910e1119e.png" alt="No results found illustration" class="mx-auto mb-6 rounded-lg">
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">No results found</h3>
+            <p class="text-gray-600">Try modifying your search terms or check the spelling</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="text-center hidden py-12">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e9ba7184-06dd-4051-974f-632034a11a48.png" alt="Error illustration" class="mx-auto mb-6 rounded-lg">
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Something went wrong</h3>
+            <p class="text-gray-600 mb-4" id="errorMessage">We couldn't complete your search</p>
+            <button id="retryButton" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition duration-200">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const noResults = document.getElementById('noResults');
+            const errorState = document.getElementById('errorState');
+            const errorMessage = document.getElementById('errorMessage');
+            const retryButton = document.getElementById('retryButton');
+            const exactMatch = document.getElementById('exactMatch');
+            const includeNews = document.getElementById('includeNews');
+
+            searchButton.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') performSearch();
+            });
+            retryButton.addEventListener('click', performSearch);
+
+            async function performSearch() {
+                const name = searchInput.value.trim();
+                if (!name) {
+                    alert('Please enter a name to search');
+                    return;
+                }
+
+                // Show loading state
+                resultsContainer.innerHTML = '';
+                loadingIndicator.classList.remove('hidden');
+                noResults.classList.add('hidden');
+                errorState.classList.add('hidden');
+
+                try {
+                    // In a real implementation, this would call a backend service
+                    // that can query Google's search API. For demonstration,
+                    // we'll simulate results after a delay
+                    
+                    // Simulate API delay
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    // Generate mock results - in production this would come from real API calls
+                    const mockResults = generateMockResults(name);
+                    
+                    if (mockResults.length === 0) {
+                        noResults.classList.remove('hidden');
+                    } else {
+                        displayResults(mockResults);
+                    }
+                } catch (error) {
+                    errorMessage.textContent = error.message || 'An unknown error occurred';
+                    errorState.classList.remove('hidden');
+                } finally {
+                    loadingIndicator.classList.add('hidden');
+                }
+            }
+
+            function generateMockResults(name) {
+                // This generates mock results for demonstration
+                // In a real app, you would use Google's Custom Search JSON API
+                
+                const baseResults = [
+                    {
+                        title: `${name}'s Official Website`,
+                        url: `https://www.${name.toLowerCase().replace(/\s+/g, '')}.com`,
+                        snippet: `The official website of ${name}, featuring biography, achievements, and latest updates.`,
+                        date: '2023-10-15'
+                    },
+                    {
+                        title: `Wikipedia - ${name}`,
+                        url: `https://en.wikipedia.org/wiki/${name.replace(/\s+/g, '_')}`,
+                        snippet: `Wikipedia page about ${name}, covering early life, career, and notable accomplishments.`,
+                        date: '2023-09-28'
+                    },
+                    {
+                        title: `${name}'s LinkedIn Profile`,
+                        url: `https://www.linkedin.com/in/${name.toLowerCase().replace(/\s+/g, '')}`,
+                        snippet: `Professional profile of ${name}, showcasing work experience and skills.`,
+                        date: '2023-08-22'
+                    }
+                ];
+
+                if (includeNews.checked) {
+                    baseResults.push(
+                        {
+                            title: `Latest News About ${name} - The Times`,
+                            url: `https://www.thetimes.com/news/${name.toLowerCase().replace(/\s+/g, '-')}`,
+                            snippet: `Recent news coverage about ${name} from The Times newspaper.`,
+                            date: '2023-10-01'
+                        },
+                        {
+                            title: `${name} Interview - Tech Magazine`,
+                            url: `https://techmag.com/interviews/${name.toLowerCase().replace(/\s+/g, '-')}`,
+                            snippet: `Exclusive interview with ${name} about technology and innovation.`,
+                            date: '2023-09-15'
+                        }
+                    );
+                }
+
+                if (exactMatch.checked) {
+                    // Filter to only show results where title exactly contains the name
+                    return baseResults.filter(result => 
+                        result.title.includes(name)
+                    );
+                }
+
+                return baseResults;
+            }
+
+            function displayResults(results) {
+                resultsContainer.innerHTML = '';
+                
+                results.forEach(result => {
+                    const resultCard = document.createElement('div');
+                    resultCard.className = 'result-card bg-white rounded-xl shadow-sm p-6 hover:shadow-md';
+                    
+                    resultCard.innerHTML = `
+                        <a href="${result.url}" target="_blank" class="block group">
+                            <h3 class="text-xl font-semibold text-gray-800 group-hover:text-blue-600 mb-1">${result.title}</h3>
+                            <p class="text-blue-600 text-sm mb-2 truncate">${result.url}</p>
+                            <p class="text-gray-600 mb-2">${result.snippet}</p>
+                            <p class="text-gray-400 text-sm">${result.date}</p>
+                        </a>
+                    `;
+                    
+                    resultsContainer.appendChild(resultCard);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
